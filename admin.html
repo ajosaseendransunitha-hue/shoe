@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Bookings ({{ bookings|length }})</h1>
+<p><a href="{{ url_for('export') }}">Download CSV</a></p>
+<div class="scroll">
+  <table>
+    <tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>Shoe</th><th>Size</th><th>Qty</th><th>Pickup</th><th>Time</th><th>Notes</th><th>Status</th></tr>
+    {% for b in bookings %}
+    <tr><td>{{ b.id }}</td><td>{{ b.name }}</td><td>{{ b.phone }}</td><td>{{ b.email }}</td><td>{{ b.shoe }}</td><td>{{ b.size }}</td><td>{{ b.quantity }}</td><td>{{ b.pickup_date }}</td><td>{{ b.time_slot }}</td><td>{{ b.notes }}</td>
+      <td><form method="post" action="{{ url_for('set_status') }}" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ b.id }}">
+        <select name="status">{% for s in statuses %}<option {% if b.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <button>Save</button></form></td></tr>
+    {% else %}
+    <tr><td colspan="11">No bookings yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

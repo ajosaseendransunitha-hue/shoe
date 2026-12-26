@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>1. Select a shoe</h2>
+<div class="filters">
+  {% for c in ["All", "Sports", "Casual", "Formal", "Hiking"] %}
+  <button type="button" data-filter="{{ c }}" class="{{ 'active' if c == 'All' }}">{{ c }}</button>
+  {% endfor %}
+</div>
+<section class="shoes">
+  {% for shoe, price in shoes.items() %}
+  <button type="button" class="card" data-shoe="{{ shoe }}" data-category="{{ categories[shoe] }}"><strong>{{ shoe }}</strong><span>₹{{ price }}</span></button>
+  {% endfor %}
+</section>
+
+<h2>2. Schedule your visit</h2>
+{% if errors %}
+<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+{% endif %}
+
+<form method="post" id="booking">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Name <input name="name" value="{{ data.name }}" required minlength="2" maxlength="60"></label>
+  <label>Mobile number <input name="phone" type="tel" value="{{ data.phone }}" required pattern="[6-9][0-9]{9}" title="10-digit mobile number"></label>
+  <label>Email <input name="email" type="email" value="{{ data.email }}" required maxlength="120"></label>
+  <label>Shoe
+    <select name="shoe" required>
+      <option value="">Select</option>
+      {% for shoe in shoes %}<option {% if data.shoe == shoe %}selected{% endif %}>{{ shoe }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Size (UK)
+    <select name="size" required>
+      <option value="">Select</option>
+      {% for s in sizes %}<option {% if data.size == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Quantity <input name="quantity" type="number" min="1" max="5" value="{{ data.quantity or 1 }}" required></label>
+  <label>Pickup date <input name="pickup_date" type="date" min="{{ min_date }}" max="{{ max_date }}" value="{{ data.pickup_date }}" required></label>
+  <label>Time window
+    <select name="time_slot" required>
+      <option value="">Select</option>
+      {% for t in slots %}<option {% if data.time_slot == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Notes <textarea name="notes" maxlength="300">{{ data.notes }}</textarea></label>
+  <p class="hint">We use these details only to manage your booking.</p>
+  <button>Book now</button>
+</form>
+
+<h2>3. Track your booking</h2>
+<form id="tracker">
+  <label>Booking number <input id="t-id" inputmode="numeric" required></label>
+  <label>Mobile number used <input id="t-phone" type="tel" required></label>
+  <button>Track</button>
+  <div id="t-result" aria-live="polite"></div>
+</form>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
